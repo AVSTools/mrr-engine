@@ -39,18 +39,49 @@ def analyze(current_mrr, price, traffic, conversion_rate, fixed_costs):
 
     min_score = min(scores.values())
 
-    if min_score >= 99:
-        bottleneck = None
-        message = "Your current metrics can already support $50k MRR. No structural bottleneck detected."
-    else:
-        bottleneck = min(scores, key=scores.get)
-        message = bottleneck_messages[bottleneck]
+if min_score >= 99:
+    bottleneck = None
+    strategy_text = (
+        "Your current metrics can mathematically support $50k MRR.\n\n"
+        "Your challenge is execution consistency — not structural leverage.\n"
+        "Focus on maintaining performance and compounding your strongest channel."
+    )
 
-    bottleneck_messages = {
-        "traffic": "You need more eyeballs. Your conversion and pricing are relatively healthy — focus on acquisition channels, SEO, or paid traffic to grow your pipeline.",
-        "conversion": "Traffic isn't the problem — converting it is. Optimize your landing page, trial flow, and onboarding to turn more visitors into paying customers.",
-        "pricing": "Your price point is limiting your path to $50k. Consider raising prices, adding tiers, or introducing annual plans to increase revenue per customer.",
-    }
+else:
+    bottleneck = min(scores, key=scores.get)
+
+    if bottleneck == "traffic":
+        strategy_text = (
+            f"Your math supports $50k — but your reach doesn’t.\n\n"
+            f"You need approximately {round(traffic_gap)} additional monthly visitors "
+            f"to close the gap.\n\n"
+            "Focus on:\n"
+            "• One scalable acquisition channel (SEO, paid, partnerships)\n"
+            "• Doubling down on your highest-performing source\n"
+            "• Eliminating low-leverage traffic experiments"
+        )
+
+    elif bottleneck == "conversion":
+        strategy_text = (
+            f"You don’t need more traffic — you need better monetization.\n\n"
+            f"To reach $50k at your current traffic, conversion must rise to "
+            f"{round(required_conversion, 2)}%.\n\n"
+            "Focus on:\n"
+            "• Stronger value proposition above the fold\n"
+            "• Clear pricing differentiation\n"
+            "• Reducing friction in signup/onboarding"
+        )
+
+    elif bottleneck == "pricing":
+        strategy_text = (
+            "Your growth is constrained by ARPU.\n\n"
+            "At your current traffic and conversion, reaching $50k requires "
+            "higher revenue per customer.\n\n"
+            "Consider:\n"
+            "• Introducing tiered pricing\n"
+            "• Annual plans with incentives\n"
+            "• Premium positioning instead of volume play"
+        )
 
     mrr_gap = max(0, TARGET - current_mrr)
     progress_pct = min(round((current_mrr / TARGET) * 100, 1), 100)
@@ -68,7 +99,7 @@ def analyze(current_mrr, price, traffic, conversion_rate, fixed_costs):
         "required_conversion": round(required_conversion, 2),
         "profit_at_target": round(profit_at_target),
         "bottleneck": bottleneck,
-        "bottleneck_message": message,
+        "bottleneck_message": strategy_text,
         "scores": scores,
     }
 
